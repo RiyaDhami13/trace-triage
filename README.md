@@ -97,7 +97,7 @@ All incidents and runbooks are synthetic and are not operational evidence.
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The current suite has eight unit tests. It does not call a live hosted model API.
+The suite has eight unit tests; the model responses are mocked, so tests do not require a running Ollama service, a Sentry DSN, or a hosted model API. GitHub Actions runs the suite on pushes and pull requests.
 
 ## Challenge submission checklist
 
