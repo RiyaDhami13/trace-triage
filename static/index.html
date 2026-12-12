@@ -3,24 +3,336 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1020">
+  <meta name="theme-color" content="#150F23">
   <title>TraceTriage — local agent observability</title>
   <style>
-    :root{color-scheme:dark;--bg:#0b1020;--panel:#121a2b;--panel2:#0e1626;--line:#26334a;--text:#edf3fc;--muted:#9eabc0;--cyan:#74e2d0;--violet:#aa9bff;--green:#82e2b1;--amber:#ffc779;--red:#ff8295;--shadow:0 22px 60px rgba(0,0,0,.28)}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 14% -10%,rgba(103,100,218,.21),transparent 38%),radial-gradient(ellipse at 100% 8%,rgba(48,178,158,.10),transparent 32%),var(--bg);color:var(--text);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1260px;margin:0 auto;padding:0 26px 46px}.topbar{height:76px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(160,176,202,.14)}.brand{display:flex;align-items:center;gap:11px}.brand-mark{height:38px;width:38px;display:grid;place-items:center;color:#111726;border-radius:12px;background:linear-gradient(140deg,var(--violet),var(--cyan));box-shadow:0 9px 24px rgba(116,130,238,.22)}.brand-title{font-weight:760;letter-spacing:-.025em}.brand-sub{display:block;color:var(--muted);font-size:10px;letter-spacing:.11em;text-transform:uppercase}.badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.badge{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(18,26,43,.78);color:var(--muted);font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:#75839c}.dot.live{background:var(--green);box-shadow:0 0 9px rgba(130,226,177,.5)}.dot.replay{background:var(--violet)}.dot.warn{background:var(--amber)}
-    .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:42px 0 28px}.eyebrow{color:var(--cyan);font-size:10px;font-weight:760;text-transform:uppercase;letter-spacing:.16em}.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.03;letter-spacing:-.055em;margin:11px 0 12px}.hero p{max-width:690px;color:var(--muted);font-size:14px;margin:0}.hero-card{min-width:225px;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:rgba(18,26,43,.72)}.hero-card small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.11em}.hero-card strong{display:block;margin-top:4px;font-size:13px}.hero-card span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
-    .columns{display:grid;grid-template-columns:minmax(320px,.88fr) minmax(480px,1.12fr);gap:17px;align-items:start}.card{border:1px solid rgba(150,169,201,.18);border-radius:17px;background:linear-gradient(180deg,rgba(19,28,46,.97),rgba(15,22,37,.98));box-shadow:var(--shadow);overflow:hidden}.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 19px;border-bottom:1px solid rgba(150,169,201,.12)}.card-title{font-weight:700;letter-spacing:-.015em}.card-sub{display:block;color:var(--muted);font-size:11px;margin-top:2px}.card-body{padding:18px 19px}.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid rgba(116,226,208,.22);border-radius:999px;background:rgba(116,226,208,.06);color:var(--cyan);font-size:10px;font-weight:670}.field-row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}.field-row label{font-weight:650;font-size:12px}.field-row small{color:var(--muted);font-size:10px}.issue{width:100%;min-height:142px;resize:vertical;border:1px solid #33415b;border-radius:11px;background:#0b1220;color:var(--text);padding:12px 13px;line-height:1.6;outline:none}.issue:focus{border-color:#8c80e9;box-shadow:0 0 0 3px rgba(170,155,255,.12)}.sample-note{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:10px;margin:8px 1px 17px}.reset-btn{flex:none;border:0;background:none;color:var(--cyan);padding:2px 0;font-size:10px}.reset-btn:hover{text-decoration:underline}.controls-title{margin:17px 0 8px;color:#bcc9dd;font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:750}.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mode{display:flex;gap:8px;align-items:flex-start;min-height:60px;padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(8,14,25,.42);cursor:pointer}.mode:has(input:checked){border-color:rgba(170,155,255,.7);background:rgba(170,155,255,.08)}.mode input{accent-color:var(--violet);margin:3px 0 0}.mode b{display:block;font-size:11px}.mode span span{display:block;color:var(--muted);font-size:10px;margin-top:2px}.bug{display:flex;gap:9px;padding:10px;margin-top:9px;border:1px solid rgba(255,130,149,.20);border-radius:10px;background:rgba(255,130,149,.035)}.bug input{accent-color:var(--red);margin:3px 0 0}.bug b{display:block;font-size:11px}.bug small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.run-btn{width:100%;margin-top:14px;padding:12px 15px;border:0;border-radius:10px;background:linear-gradient(105deg,#a79af5,#6bdfcf);color:#111726;font-weight:760;box-shadow:0 8px 22px rgba(108,148,221,.17)}.run-btn:hover{filter:brightness(1.07)}.run-btn:disabled{opacity:.6;cursor:wait}.small-print{color:#8c9ab0;font-size:10px;line-height:1.55;margin:11px 1px 0}.status{font-size:10px;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--line);border-radius:999px;padding:5px 8px;color:var(--muted);white-space:nowrap}.status.ok{color:var(--green);border-color:rgba(130,226,177,.25)}.status.wait{color:var(--amber);border-color:rgba(255,199,121,.25)}.status.error{color:var(--red);border-color:rgba(255,130,149,.3)}
-    .result-card{min-height:540px}.result-body{padding:18px 19px}.placeholder{display:grid;place-items:center;min-height:195px;text-align:center;border:1px dashed #35435d;border-radius:12px;color:var(--muted);padding:20px;background:rgba(7,13,23,.25)}.placeholder b{display:block;color:var(--text);font-size:13px;margin-bottom:4px}.answer{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border:1px solid #2a3952;border-radius:11px;background:#0b1220;color:#e6eef9;font-size:12px;line-height:1.7}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:11px 0}.ab-compare{margin:13px 0;padding:12px;border:1px solid rgba(170,155,255,.2);border-radius:11px;background:rgba(170,155,255,.035)}.ab-title{font-size:10px;font-weight:760;letter-spacing:.11em;text-transform:uppercase;color:#d3cbff;margin-bottom:8px}.ab-scroll{overflow-x:auto}.ab-table{width:100%;min-width:510px;border-collapse:collapse;font-size:10px}.ab-table th,.ab-table td{padding:7px 8px;text-align:right;border-bottom:1px solid rgba(150,169,201,.12);white-space:nowrap}.ab-table th:first-child,.ab-table td:first-child{text-align:left}.ab-table th{color:var(--muted);font-weight:650}.ab-table td{color:#e3eaf6}.ab-delta{margin-top:8px;color:var(--cyan);font-size:10px;font-weight:700}.ab-caveat{margin-top:4px;color:var(--muted);font-size:9px;line-height:1.5}.debug-story{display:grid;grid-template-columns:1fr 1fr;gap:9px}.debug-panel{padding:11px;border:1px solid var(--line);border-radius:10px;background:rgba(7,13,23,.38)}.debug-panel.before{border-color:rgba(255,130,149,.2)}.debug-panel.after{border-color:rgba(130,226,177,.2)}.debug-panel b{display:block;font-size:10px;margin-bottom:4px}.debug-panel.before b{color:var(--red)}.debug-panel.after b{color:var(--green)}.debug-panel p{margin:0;color:var(--muted);font-size:10px;line-height:1.55}.metric{padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(7,13,23,.37)}.metric-label{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.08em}.metric-value{display:block;margin-top:3px;font-size:16px;font-weight:740;letter-spacing:-.035em}.metric-sub{display:block;color:#8290a6;font-size:9px;margin-top:1px}.section-label{margin:16px 0 7px;color:#b9c7db;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.tool-list{display:grid;gap:6px}.tool-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 10px;border:1px solid rgba(144,164,195,.14);border-radius:9px;background:rgba(7,13,23,.38)}.tool-name{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--cyan);font-size:10px;white-space:nowrap}.tool-summary{color:var(--muted);font-size:10px;text-align:right}.ticket{padding:11px 12px;border:1px solid rgba(130,226,177,.22);border-radius:10px;background:rgba(130,226,177,.045)}.ticket-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.ticket-id{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;font-weight:750;color:var(--green)}.ticket-state{color:var(--muted);font-size:9px;text-align:right}.ticket-title{font-size:11px;font-weight:650;margin-top:5px}.ticket-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.tag{padding:3px 7px;border-radius:999px;border:1px solid var(--line);color:#c3cee0;font-size:9px}.cost-note,.privacy{padding:9px 10px;border:1px solid rgba(255,199,121,.16);border-radius:9px;background:rgba(255,199,121,.035);color:#c4b99f;font-size:10px;line-height:1.55;margin-top:11px}.privacy{border-color:rgba(116,226,208,.13);background:rgba(116,226,208,.035);color:#9eafc5}
-    .trace-card{margin-top:17px}.trace-content{padding:17px 19px}.trace-summary{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:10px;margin-bottom:14px}.trace-summary code{color:#b7c4da}.waterfall{display:grid;gap:6px}.span-row{display:grid;grid-template-columns:minmax(190px, .8fr) minmax(170px,1.2fr) 65px;gap:10px;align-items:center;min-height:24px}.span-label{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#c6d2e4;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.span-label.indent{padding-left:15px}.span-label.deep{padding-left:29px}.rail{height:8px;position:relative;border-radius:999px;background:rgba(116,130,154,.12);overflow:hidden}.bar{position:absolute;top:0;bottom:0;left:0;border-radius:999px;background:linear-gradient(90deg,#a393ff,#5bd9c6);min-width:3px}.bar.tool{background:var(--amber)}.span-time{text-align:right;color:var(--muted);font-size:9px;font-variant-numeric:tabular-nums}.trace-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid rgba(150,169,201,.12);color:var(--muted);font-size:10px}.trace-foot strong{color:var(--text)}.trace-id{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#b8c4d8}.live-trace-note{padding:12px;border:1px dashed #34425b;border-radius:10px;color:var(--muted);font-size:11px;line-height:1.55}.footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:17px;color:#78869c;font-size:10px}.footer strong{color:#aebad0}
-    @media(max-width:920px){.columns{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.hero-card{width:100%}.result-card{min-height:0}}@media(max-width:600px){.shell{padding:0 13px 30px}.topbar{height:auto;min-height:72px;gap:10px}.badges{max-width:190px}.badge{font-size:9px;padding:5px 7px}.hero{padding:30px 0 22px}.card-head,.card-body,.result-body,.trace-content{padding-left:14px;padding-right:14px}.mode-grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.debug-story{grid-template-columns:1fr}.span-row{grid-template-columns:minmax(125px,.9fr) minmax(90px,1fr) 52px;gap:6px}.span-label{font-size:9px}.span-time{font-size:8px}}
+    :root {
+      color-scheme: dark;
+      --bg: #150F23;
+      --surface: #1F1633;
+      --surface-raised: #261C39;
+      --surface-inset: #181222;
+      --line: #40344F;
+      --line-soft: #33283F;
+      --text: #F4F0F6;
+      --muted: #BCB3C5;
+      --subtle: #A39AAC;
+      --context: #978C9E;
+      --error: #E03E2F;
+      --critical: #C83852;
+      --warning: #F9A66D;
+      --info: #3B6ECC;
+      --success: #268D75;
+      --svc-api: #A49BAD;
+      --svc-agent: #AB95C2;
+      --svc-model: #8498BC;
+      --svc-http: #A39EAA;
+      --svc-tool: #7DA69C;
+      --shadow: 0 10px 28px rgba(5, 3, 10, .22);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--info); outline-offset: 3px; }
+    .shell { max-width: 1260px; margin: 0 auto; padding: 0 26px 46px; }
+    .topbar { min-height: 76px; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--line-soft); }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark { height: 38px; width: 38px; display: grid; place-items: center; color: #D8CFDF; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); }
+    .brand-title { font-weight: 720; letter-spacing: -.02em; }
+    .brand-sub { display: block; color: var(--muted); font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
+    .badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); font-size: 11px; }
+    .dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--context); border: 1px solid rgba(255,255,255,.16); }
+    .dot.live { background: var(--success); }
+    .dot.replay { background: var(--svc-agent); }
+    .dot.warn { background: var(--warning); }
+    .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 42px 0 28px; }
+    .eyebrow { color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; }
+    .hero h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.04; letter-spacing: -.04em; margin: 11px 0 12px; }
+    .hero p { max-width: 690px; color: var(--muted); font-size: 14px; margin: 0; }
+    .hero-card { min-width: 225px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .hero-card small { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .09em; }
+    .hero-card strong { display: block; margin-top: 4px; font-size: 13px; }
+    .hero-card span { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .columns { display: grid; grid-template-columns: minmax(320px, .88fr) minmax(480px, 1.12fr); gap: 17px; align-items: start; }
+    .card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 17px 19px; border-bottom: 1px solid var(--line-soft); }
+    .card-title { font-weight: 700; letter-spacing: -.01em; }
+    .card-sub { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .card-body { padding: 18px 19px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-raised); color: var(--muted); font-size: 10px; font-weight: 650; letter-spacing: .03em; }
+    .field-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 8px; }
+    .field-row label { font-weight: 650; font-size: 12px; }
+    .field-row small { color: var(--muted); font-size: 10px; }
+    .issue { width: 100%; min-height: 142px; resize: vertical; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-inset); color: var(--text); padding: 12px 13px; line-height: 1.6; outline: none; }
+    .issue:focus { border-color: var(--svc-agent); box-shadow: 0 0 0 2px rgba(171,149,194,.18); }
+    .sample-note { display: flex; justify-content: space-between; gap: 10px; align-items: center; color: var(--muted); font-size: 10px; margin: 8px 1px 17px; }
+    .reset-btn { flex: none; border: 0; background: none; color: var(--text); text-decoration: underline; text-decoration-color: var(--context); text-underline-offset: 3px; padding: 2px 0; font-size: 10px; }
+    .reset-btn:hover { text-decoration-color: var(--text); }
+    .controls-title { margin: 17px 0 8px; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mode { display: flex; gap: 8px; align-items: flex-start; min-height: 60px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-inset); cursor: pointer; }
+    .mode:has(input:checked) { border-color: var(--svc-agent); background: rgba(171,149,194,.08); }
+    .mode input { accent-color: var(--svc-agent); margin: 3px 0 0; }
+    .mode b { display: block; font-size: 11px; }
+    .mode span span { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+    .bug { display: flex; gap: 9px; padding: 10px; margin-top: 9px; border: 1px solid rgba(249,166,109,.48); border-radius: 9px; background: rgba(249,166,109,.055); }
+    .bug input { accent-color: var(--warning); margin: 3px 0 0; }
+    .bug b { display: block; font-size: 11px; }
+    .bug small { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+    .run-btn { width: 100%; margin-top: 14px; padding: 12px 15px; border: 1px solid #C5B9D0; border-radius: 8px; background: #C5B9D0; color: #21182C; font-weight: 720; }
+    .run-btn:hover { background: #D5CBDD; border-color: #D5CBDD; }
+    .run-btn:disabled { opacity: .62; cursor: wait; }
+    .small-print { color: var(--muted); font-size: 10px; line-height: 1.55; margin: 11px 1px 0; }
+    .status { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; color: var(--text); white-space: nowrap; }
+    .status::before { content: "·"; color: var(--context); font-size: 16px; line-height: 10px; }
+    .status.ok { border-color: var(--success); }
+    .status.ok::before { content: "✓"; color: var(--success); font-size: 12px; font-weight: 800; }
+    .status.wait { border-color: var(--warning); }
+    .status.wait::before { content: "!"; color: var(--warning); font-size: 12px; font-weight: 800; }
+    .status.error { border-color: var(--error); }
+    .status.error::before { content: "×"; color: var(--error); font-size: 14px; font-weight: 800; }
+    .result-card { min-height: 540px; }
+    .result-body { padding: 18px 19px; }
+    .placeholder { display: grid; place-items: center; min-height: 195px; text-align: center; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); padding: 20px; background: var(--surface-inset); }
+    .placeholder b { display: block; color: var(--text); font-size: 13px; margin-bottom: 4px; }
+    .answer { white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-inset); color: var(--text); font-size: 12px; line-height: 1.7; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 11px 0; }
+    .ab-compare { margin: 13px 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); }
+    .ab-title { font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .ab-scroll { overflow-x: auto; }
+    .ab-table { width: 100%; min-width: 510px; border-collapse: collapse; font-size: 10px; }
+    .ab-table th, .ab-table td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
+    .ab-table th:first-child, .ab-table td:first-child { text-align: left; }
+    .ab-table th { color: var(--muted); font-weight: 650; }
+    .ab-table td { color: var(--text); }
+    .ab-delta { margin-top: 8px; padding-left: 9px; border-left: 2px solid var(--info); color: var(--text); font-size: 10px; font-weight: 650; }
+    .ab-caveat { margin-top: 4px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .debug-story { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .debug-panel { padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-inset); }
+    .debug-panel.before { border-color: var(--error); }
+    .debug-panel.after { border-color: var(--success); }
+    .debug-panel b { display: block; font-size: 10px; margin-bottom: 4px; }
+    .debug-panel.before b::before { content: "× "; color: var(--error); font-size: 14px; font-weight: 800; }
+    .debug-panel.after b::before { content: "✓ "; color: var(--success); font-size: 12px; font-weight: 800; }
+    .debug-panel p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .metric { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-inset); }
+    .metric-label { display: block; color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .07em; }
+    .metric-value { display: block; margin-top: 3px; font-size: 16px; font-weight: 720; letter-spacing: -.02em; }
+    .metric-sub { display: block; color: var(--muted); font-size: 9px; margin-top: 1px; }
+    .section-label { margin: 16px 0 7px; color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+    .tool-list { display: grid; gap: 6px; }
+    .tool-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 9px 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--surface-inset); }
+    .tool-name { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--svc-tool); font-size: 10px; white-space: nowrap; }
+    .tool-summary { color: var(--muted); font-size: 10px; text-align: right; }
+    .ticket { padding: 11px 12px; border: 1px solid var(--success); border-radius: 9px; background: rgba(38,141,117,.07); }
+    .ticket-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+    .ticket-id { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; font-weight: 720; color: var(--text); }
+    .ticket-state { color: var(--text); font-size: 9px; text-align: right; }
+    .ticket-state::before { content: "✓ "; color: var(--success); font-weight: 800; }
+    .ticket-title { font-size: 11px; font-weight: 650; margin-top: 5px; }
+    .ticket-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+    .tag { padding: 3px 7px; border-radius: 5px; border: 1px solid var(--line); color: var(--muted); font-size: 9px; }
+    .cost-note, .privacy { padding: 9px 10px; border: 1px solid var(--line); border-left-width: 3px; border-radius: 7px; background: var(--surface-raised); color: var(--muted); font-size: 10px; line-height: 1.55; margin-top: 11px; }
+    .cost-note { border-left-color: var(--info); }
+    .cost-note::before { content: "COST / USAGE NOTE"; display: block; margin-bottom: 3px; color: var(--text); font-size: 9px; font-weight: 700; letter-spacing: .08em; }
+    .privacy { border-left-color: var(--context); }
+    .privacy::before { content: "SAFETY NOTE"; display: block; margin-bottom: 3px; color: var(--text); font-size: 9px; font-weight: 700; letter-spacing: .08em; }
+    #errorPanel { border-color: var(--error); border-left-color: var(--error); color: var(--text); }
+    #errorPanel::before { content: "× RUN FAILED"; color: var(--error); }
+    .trace-card { margin-top: 17px; }
+    .trace-content { padding: 17px 19px; }
+    .trace-summary { display: flex; justify-content: space-between; gap: 12px; align-items: center; color: var(--muted); font-size: 10px; margin-bottom: 12px; }
+    .trace-summary code { color: var(--text); }
+    .trace-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 14px; margin: 0 0 12px; color: var(--muted); font-size: 9px; }
+    .trace-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .trace-legend b { color: var(--muted); font-size: 9px; font-weight: 650; }
+    .legend-swatch { display: inline-block; width: 8px; height: 8px; background: var(--context); }
+    .legend-swatch.api { background: var(--svc-api); border-radius: 1px; }
+    .legend-swatch.agent { background: var(--svc-agent); transform: rotate(45deg); }
+    .legend-swatch.model { background: var(--svc-model); border-radius: 50%; }
+    .legend-swatch.http { width: 10px; height: 2px; background: var(--svc-http); }
+    .legend-swatch.tool { background: var(--svc-tool); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .waterfall { display: grid; gap: 7px; }
+    .span-row { display: grid; grid-template-columns: minmax(190px, .8fr) 58px minmax(150px, 1.2fr) 65px; gap: 9px; align-items: center; min-height: 25px; }
+    .span-label { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .span-label.indent { padding-left: 15px; }
+    .span-label.deep { padding-left: 29px; }
+    .service-chip { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 8px; font-weight: 700; letter-spacing: .04em; }
+    .service-chip::before { content: ""; display: inline-block; width: 7px; height: 7px; flex: 0 0 7px; background: var(--context); }
+    .service-chip.api::before { background: var(--svc-api); border-radius: 1px; }
+    .service-chip.agent::before { background: var(--svc-agent); transform: rotate(45deg); }
+    .service-chip.model::before { background: var(--svc-model); border-radius: 50%; }
+    .service-chip.http::before { width: 9px; height: 2px; flex-basis: 9px; background: var(--svc-http); }
+    .service-chip.tool::before { background: var(--svc-tool); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .rail { height: 8px; position: relative; border-radius: 3px; background: #31283B; overflow: hidden; }
+    .bar { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 3px; min-width: 3px; background: var(--context); }
+    .bar.api { background: var(--svc-api); }
+    .bar.agent { background: var(--svc-agent); }
+    .bar.model { background: var(--svc-model); }
+    .bar.http { background: var(--svc-http); }
+    .bar.tool { background: var(--svc-tool); }
+    .span-time { text-align: right; color: var(--muted); font-size: 9px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .trace-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 10px; }
+    .trace-foot strong { color: var(--text); }
+    .trace-id { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text); }
+    .live-trace-note { padding: 12px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 11px; line-height: 1.55; background: var(--surface-inset); }
+    .footer { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 17px; color: var(--muted); font-size: 10px; }
+    .footer strong { color: var(--text); }
+    @media (max-width: 920px) {
+      .columns { grid-template-columns: 1fr; }
+      .hero { align-items: flex-start; flex-direction: column; }
+      .hero-card { width: 100%; }
+      .result-card { min-height: 0; }
+    }
+    @media (max-width: 600px) {
+      .shell { padding: 0 13px 30px; }
+      .topbar { height: auto; min-height: 72px; gap: 10px; align-items: flex-start; padding: 14px 0; flex-direction: column; }
+      .badges { justify-content: flex-start; }
+      .badge { font-size: 9px; padding: 5px 7px; }
+      .hero { padding: 30px 0 22px; }
+      .card-head, .card-body, .result-body, .trace-content { padding-left: 14px; padding-right: 14px; }
+      .mode-grid { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .debug-story { grid-template-columns: 1fr; }
+      .span-row { grid-template-columns: minmax(108px, 1fr) 42px minmax(65px, .9fr) 48px; gap: 5px; }
+      .span-label { font-size: 8px; }
+      .span-label.indent { padding-left: 8px; }
+      .span-label.deep { padding-left: 14px; }
+      .service-chip { gap: 3px; font-size: 7px; }
+      .span-time { font-size: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+    /* Compact, data-first console treatment */
+    :root { --shadow: none; }
+    .shell { max-width: 1440px; padding: 0 28px 36px; }
+    .topbar { min-height: 58px; height: 58px; border-bottom-color: var(--line-soft); }
+    .brand-mark { width: 28px; height: 28px; border-radius: 4px; font: 700 10px/1 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: -.05em; }
+    .brand-title { font-size: 13px; }
+    .brand-sub { font-size: 9px; letter-spacing: .08em; }
+    .badges { gap: 6px; }
+    .badge { padding: 5px 7px; border-radius: 4px; background: transparent; font-size: 10px; }
+    .page-heading { padding: 21px 0 14px; margin-bottom: 13px; border-bottom: 1px solid var(--line-soft); }
+    .page-heading .eyebrow { margin-bottom: 4px; font: 650 9px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em; }
+    .page-heading-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .page-heading h1 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 650; letter-spacing: -.025em; }
+    .page-heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .scope-label { color: var(--muted); font: 9px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .04em; white-space: nowrap; }
+    .replay-notice { display: flex; align-items: center; gap: 9px; padding: 7px 10px; margin: 0 0 13px; border-left: 2px solid var(--info); background: rgba(59,110,204,.055); color: var(--muted); font-size: 10px; }
+    .replay-notice[hidden] { display: none; }
+    .notice-key { flex: 0 0 auto; padding: 3px 5px; border: 1px solid var(--line); border-radius: 3px; color: var(--text); font: 700 8px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .04em; }
+    .columns { grid-template-columns: minmax(300px, .72fr) minmax(520px, 1.28fr); gap: 12px; }
+    .card { border-radius: 6px; box-shadow: none; }
+    .card-head { padding: 12px 14px; }
+    .card-title { font-size: 12px; }
+    .card-sub { font-size: 10px; }
+    .card-body, .result-body, .trace-content { padding: 14px 15px; }
+    .pill, .status, .mode, .bug, .issue, .placeholder, .answer, .metric, .ab-compare, .ticket, .cost-note, .privacy, .tool-row { border-radius: 4px; }
+    .metrics { gap: 0; padding: 5px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+    .metric { padding: 7px 10px; border: 0; border-left: 1px solid var(--line-soft); background: transparent; }
+    .metric:first-child { padding-left: 0; border-left: 0; }
+    .metric-value { font: 600 15px/1.35 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: -.02em; }
+    .ab-compare { padding: 12px 0 0; border: 0; border-top: 1px solid var(--line-soft); background: transparent; }
+    .debug-story { gap: 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+    .debug-panel { padding: 9px 12px; border: 0; background: transparent; }
+    .debug-panel + .debug-panel { border-left: 1px solid var(--line-soft); }
+    .debug-panel.before { border-left: 2px solid var(--error); }
+    .debug-panel.after { border-left: 2px solid var(--success); }
+    .tool-row { padding: 8px 0; border: 0; border-bottom: 1px solid var(--line-soft); background: transparent; }
+    .ticket { padding: 9px 11px; border: 0; border-left: 2px solid var(--success); background: transparent; }
+    .trace-card { margin-top: 12px; }
+    .run-btn { border-radius: 4px; box-shadow: none; }
+    .mode, .bug { border-radius: 4px; }
+    .mode:has(input:checked) { box-shadow: inset 2px 0 0 var(--svc-agent); }
+    .bug { border-left: 2px solid var(--warning); }
+    .tag { border-radius: 3px; }
+    .cost-note, .privacy { border-radius: 3px; background: transparent; }
+    @media (max-width: 980px) { .columns { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) {
+      .shell { padding: 0 13px 28px; }
+      .page-heading { padding-top: 16px; }
+      .page-heading-row { align-items: flex-start; flex-direction: column; gap: 5px; }
+      .scope-label { white-space: normal; }
+      .replay-notice { align-items: flex-start; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .metric:nth-child(3) { border-left: 0; padding-left: 0; }
+      .debug-panel { padding: 9px 8px; }
+      .debug-panel + .debug-panel { border-left: 0; border-top: 1px solid var(--line-soft); }
+      .debug-panel.before { border-left: 2px solid var(--error); }
+      .debug-panel.after { border-left: 2px solid var(--success); }
+    }
+
+    /* Trace-first reference panel: the waterfall is separate from any live run. */
+    .trace-focus { margin: 0 0 12px; }
+    .trace-focus .card-head { align-items: flex-start; }
+    .trace-focus .trace-content { padding: 13px 16px 15px; }
+    .trace-toolbar { display: grid; grid-template-columns: minmax(310px, .78fr) minmax(0, 1.22fr); gap: 18px; align-items: start; margin-bottom: 15px; }
+    .trace-selector { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; min-width: 0; margin: 0; padding: 0; border: 0; }
+    .trace-selector legend { grid-column: 1 / -1; margin: 0 0 2px; padding: 0; color: var(--muted); font: 700 10px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .05em; text-transform: uppercase; }
+    .trace-option { display: flex; align-items: flex-start; gap: 8px; min-width: 0; min-height: 58px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-inset); cursor: pointer; }
+    .trace-option:has(input:checked) { border-color: var(--svc-agent); box-shadow: inset 2px 0 0 var(--svc-agent); background: rgba(171,149,194,.08); }
+    .trace-option input { flex: 0 0 auto; margin: 3px 0 0; accent-color: var(--svc-agent); }
+    .trace-option-copy { display: block; min-width: 0; }
+    .trace-option-title { display: block; color: var(--text); font-size: 11px; font-weight: 700; line-height: 1.4; }
+    .trace-option-meta { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+    .trace-detail { min-width: 0; padding-left: 15px; border-left: 1px solid var(--line-soft); }
+    .trace-detail-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 7px 12px; margin-bottom: 8px; }
+    .trace-detail-name { color: var(--text); font-size: 13px; font-weight: 700; }
+    .trace-duration { color: var(--muted); font: 600 11px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .trace-meta-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 15px; }
+    .trace-meta-item { min-width: 0; }
+    .trace-meta-label { display: block; margin-bottom: 3px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .07em; }
+    .trace-meta-value { display: block; color: var(--text); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+    .trace-meta-value code { color: var(--text); font: 10px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; word-break: break-all; }
+    .trace-method-note { margin: 8px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .trace-scale-label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 5px; color: var(--muted); font-size: 10px; }
+    .waterfall-head { display: grid; grid-template-columns: minmax(190px, .8fr) 58px minmax(150px, 1.2fr) 65px; gap: 9px; align-items: center; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line-soft); color: var(--muted); font: 700 9px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .05em; text-transform: uppercase; }
+    .waterfall-head span:nth-child(3) { text-align: center; }
+    .trace-focus .waterfall { gap: 6px; }
+    .trace-focus .span-row { grid-template-columns: minmax(190px, .8fr) 58px minmax(150px, 1.2fr) 65px; gap: 9px; min-height: 27px; }
+    .trace-focus .span-label { font-size: 11px; }
+    .trace-focus .service-chip { font-size: 9px; }
+    .trace-focus .span-time { font-size: 10px; }
+    .trace-focus .trace-foot { align-items: flex-start; }
+    @media (max-width: 980px) {
+      .trace-toolbar { grid-template-columns: 1fr; gap: 12px; }
+      .trace-detail { padding: 11px 0 0; border-left: 0; border-top: 1px solid var(--line-soft); }
+    }
+    @media (max-width: 600px) {
+      .trace-focus .trace-content { padding: 12px 13px; }
+      .trace-selector { grid-template-columns: 1fr; }
+      .trace-option { min-height: 0; }
+      .trace-meta-grid { gap: 8px 10px; }
+      .trace-meta-label { font-size: 9px; }
+      .trace-scale-label { align-items: flex-start; font-size: 9px; }
+      .waterfall-head { display: none; }
+      .trace-focus .span-row { grid-template-columns: minmax(0, 1fr) auto 70px; grid-template-areas: "label service time" "rail rail rail"; grid-template-rows: auto 8px; gap: 5px 8px; min-height: 0; padding: 5px 0; border-bottom: 1px solid var(--line-soft); }
+      .trace-focus .span-label { grid-area: label; min-width: 0; font-size: 10px; }
+      .trace-focus .service-chip { grid-area: service; font-size: 8px; }
+      .trace-focus .rail { grid-area: rail; height: 7px; }
+      .trace-focus .span-time { grid-area: time; font-size: 9px; }
+      .trace-focus .span-label.indent { padding-left: 8px; }
+      .trace-focus .span-label.deep { padding-left: 14px; }
+    }
   </style>
 </head>
 <body>
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 12h5l2-6 4 12 2-6h5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div><div class="brand-title">TraceTriage</div><span class="brand-sub">Local agent observability</span></div>
+        <div class="brand-mark" aria-hidden="true">TT</div>
+        <div><div class="brand-title">TraceTriage</div><span class="brand-sub">Agent trace review</span></div>
       </div>
       <div class="badges">
         <span class="badge"><i class="dot replay" id="modeDot"></i><span id="modeBadge">Checking mode…</span></span>
@@ -29,16 +341,51 @@
       </div>
     </header>
 
-    <section class="hero">
-      <div>
-        <div class="eyebrow">Sentry Agent Tracing Challenge · Python</div>
-        <h1>One incident.<br>A trace you can explain.</h1>
-        <p>TraceTriage searches synthetic incident runbooks, calls a local Ollama model, and creates a local in-memory ticket draft only when requested. Sentry records the agent, model, and tool spans.</p>
+    <section class="page-heading">
+      <div class="eyebrow">TRACE TRIAGE / SYNTHETIC INCIDENT</div>
+      <div class="page-heading-row"><h1>Agent trace review</h1><span class="scope-label" id="environmentTitle">RECORDED · SYNTHETIC SAMPLE</span></div>
+      <p>Inspect the incident, model calls, tool outcomes, and token usage.</p>
+    </section>
+    <div class="replay-notice" id="replayNotice" hidden><span class="notice-key">RECORDED REPLAY</span><span>Stored synthetic output only. This page sends no request to Ollama or Sentry.</span></div>
+
+    <main id="mainContent">
+    <section class="card trace-card trace-focus" id="traceCard" aria-labelledby="traceHeading">
+      <div class="card-head">
+        <div><div class="card-title" id="traceHeading">Recorded Sentry trace waterfall</div><span class="card-sub" id="traceSub">Two measured synthetic runs · select a reference trace to inspect its observed spans</span></div>
+        <span class="pill">OBSERVED PAIR</span>
       </div>
-      <aside class="hero-card"><small id="environmentLabel">Demo mode</small><strong id="environmentTitle">Verified synthetic replay</strong><span id="environmentDetail">No model request is made in this workspace preview.</span></aside>
+      <div class="trace-content">
+        <div class="trace-toolbar">
+          <fieldset class="trace-selector" aria-describedby="traceMethodNote">
+            <legend>Choose a measured run</legend>
+            <label class="trace-option" for="traceRetrieval">
+              <input type="radio" name="traceSample" id="traceRetrieval" value="retrieval" checked>
+              <span class="trace-option-copy"><span class="trace-option-title">Retrieval · optimized</span><span class="trace-option-meta">74.4 s · 1,556 total tokens</span></span>
+            </label>
+            <label class="trace-option" for="traceFullContext">
+              <input type="radio" name="traceSample" id="traceFullContext" value="full_context">
+              <span class="trace-option-copy"><span class="trace-option-title">Full context · baseline</span><span class="trace-option-meta">76.6 s · 2,056 total tokens</span></span>
+            </label>
+          </fieldset>
+          <div class="trace-detail" aria-live="polite" aria-atomic="true">
+            <div class="trace-detail-top"><span class="trace-detail-name" id="traceModeName">Retrieval · optimized</span><span class="trace-duration" id="traceDuration">74.4 s end-to-end</span></div>
+            <div class="trace-meta-grid">
+              <div class="trace-meta-item"><span class="trace-meta-label">VERIFIED TRACE ID</span><span class="trace-meta-value"><code id="traceId">d3805caed27c4eb39e13eec6bb869622</code></span></div>
+              <div class="trace-meta-item"><span class="trace-meta-label">MODEL SPANS</span><span class="trace-meta-value" id="traceModels">33.61 s + 40.74 s</span></div>
+              <div class="trace-meta-item"><span class="trace-meta-label">TOOL SPANS</span><span class="trace-meta-value" id="traceTools">search_runbook 0.61 ms · create_ticket 0.06 ms</span></div>
+              <div class="trace-meta-item"><span class="trace-meta-label">TOKEN USE</span><span class="trace-meta-value" id="traceTokens">1,241 input · 315 output · 1,556 total</span></div>
+            </div>
+            <p class="trace-method-note" id="traceMethodNote">Recorded reference only; choosing a mode changes this view, not the incident run. Timeline placement follows the reported span order. Sub-millisecond tool bars are widened for legibility; consult Sentry for exact timestamps.</p>
+          </div>
+        </div>
+        <div class="trace-scale-label"><span>Observed span sequence</span><span id="traceScale">0–74.4 s</span></div>
+        <div class="waterfall-head" aria-hidden="true"><span>Span</span><span>Type</span><span>Timeline</span><span>Duration</span></div>
+        <div class="waterfall" id="waterfall" role="list" aria-label="Retrieval trace spans"></div>
+        <div class="trace-foot"><span><strong>Dominant work:</strong> local model inference</span><span>One observed run per mode · not an average</span></div>
+      </div>
     </section>
 
-    <main class="columns">
+    <div class="columns">
       <section class="card">
         <div class="card-head"><div><div class="card-title">Synthetic incident</div><span class="card-sub">No production or customer data</span></div><span class="pill">SAFE SAMPLE</span></div>
         <div class="card-body">
@@ -79,7 +426,7 @@
               </table></div>
               <div class="ab-delta">Full context: +529 input tokens (+42.6%) · 29 fewer output tokens (−9.2%) · +500 total tokens (+32.1%) · +2.2 s latency (~3.0%) in this pair.</div>
               <div class="ab-caveat">One run per mode, not an average. The token difference is observed; two runs are not enough to claim a reliable latency change.</div>
-              <div class="ab-caveat">Sentry traces: retrieval <code>d3805caed27c4eb39e13eec6bb869622</code> · full context <code>00eccc9202e44c0a95fcacd1a926d3f0</code>.</div>
+              <div class="ab-caveat">The verified trace IDs and observed spans are shown in the trace selector above.</div>
             </div>
             <div class="section-label">Tools recorded · <span id="toolCount">0</span></div>
             <div class="tool-list" id="toolList"></div>
@@ -90,16 +437,8 @@
           </div>
         </div>
       </section>
-    </main>
+    </div>
 
-    <section class="card trace-card" id="traceCard" hidden>
-      <div class="card-head"><div><div class="card-title">Sentry trace waterfall</div><span class="card-sub" id="traceSub">Retrieval trace from the measured pair; full-context trace ID is shown above</span></div><span class="pill">LOCAL OLLAMA</span></div>
-      <div class="trace-content">
-        <div class="trace-summary"><span>Root request: <code>POST /api/triage</code> → agent → model + tools</span><span>Time scale: <code>74.4 s</code></span></div>
-        <div class="waterfall" id="waterfall"></div>
-        <div class="trace-foot"><span>Trace ID <span class="trace-id" id="traceId">—</span></span><span><strong>Latency driver:</strong> local model inference</span></div>
-      </div>
-    </section>
     <section class="card trace-card">
       <div class="card-head"><div><div class="card-title">What the trace changed</div><span class="card-sub">A model claim is not proof of a side effect.</span></div><span class="pill">DEBUG → FIX</span></div>
       <div class="trace-content"><div class="debug-story">
@@ -111,6 +450,7 @@
       <div class="card-head"><div><div class="card-title">Sentry trace</div><span class="card-sub">Open Sentry → Explore → Trace Samples for the full span tree.</span></div><span class="pill">LIVE RUN</span></div>
       <div class="trace-content"><div class="live-trace-note" id="liveTraceNote">The API response reports model and tool results. This page does not invent a trace ID or per-span timing; use Sentry for those details.</div></div>
     </section>
+    </main>
 
     <footer class="footer"><span><strong>TraceTriage</strong> · Local Ollama · FastAPI · Sentry Agent Tracing</span><span>Synthetic runbooks · ticket drafts are in-memory only · no hosted model API</span></footer>
   </div>
@@ -139,26 +479,44 @@
       ticket_fallback_used: false,
       api_cost_note: "No hosted model API is called. Local electricity/device usage is not included; Sentry account usage limits may apply."
     };
-    const TRACE_SPANS = [
-      {label:"POST /api/triage", depth:0, start:0, duration:74.4, shown:"74.4 s", color:"main"},
-      {label:"invoke_agent TraceTriage", depth:1, start:0, duration:74.4, shown:"74.4 s", color:"main"},
-      {label:"gen_ai.chat qwen3:1.7b", depth:2, start:0, duration:33.61, shown:"33.61 s", color:"main"},
-      {label:"http.client → local Ollama /api/chat", depth:3, start:0, duration:33.60, shown:"33.60 s", color:"main"},
-      {label:"gen_ai.execute_tool search_runbook", depth:2, start:33.61, duration:0.00061, shown:"0.61 ms", color:"tool"},
-      {label:"gen_ai.execute_tool create_ticket", depth:2, start:33.611, duration:0.00006, shown:"0.06 ms", color:"tool"},
-      {label:"gen_ai.chat qwen3:1.7b", depth:2, start:33.611, duration:40.74, shown:"40.74 s", color:"main"},
-      {label:"http.client → local Ollama /api/chat", depth:3, start:33.611, duration:40.74, shown:"40.74 s", color:"main"}
-    ];
-    const CONTEXT_PAIR = {
-      retrieval: {latency:"74.4 s", input:"1,241", output:"315", total:"1,556"},
-      full: {latency:"76.6 s", input:"1,770", output:"286", total:"2,056"},
-      inputDelta:"+529 (+42.6%)",
-      outputDelta:"−29 (−9.2%)",
-      totalDelta:"+500 (+32.1%)",
-      latencyDelta:"+2.2 s (~3.0%)"
+    const RECORDED_TRACES = {
+      retrieval: {
+        name: "Retrieval · optimized",
+        totalSeconds: 74.4,
+        totalLabel: "74.4 s",
+        traceId: "d3805caed27c4eb39e13eec6bb869622",
+        modelSummary: "33.61 s + 40.74 s",
+        toolSummary: "search_runbook 0.61 ms · create_ticket 0.06 ms",
+        tokenSummary: "1,241 input · 315 output · 1,556 total",
+        spans: [
+          {label:"POST /api/triage", depth:0, start:0, duration:74.4, shown:"74.4 s", service:"API", kind:"api"},
+          {label:"invoke_agent TraceTriage", depth:1, start:0, duration:74.4, shown:"74.4 s", service:"AGENT", kind:"agent"},
+          {label:"gen_ai.chat qwen3:1.7b · call 1", depth:2, start:0, duration:33.61, shown:"33.61 s", service:"MODEL", kind:"model"},
+          {label:"gen_ai.execute_tool search_runbook", depth:2, start:33.61, duration:0.00061, shown:"0.61 ms", service:"TOOL", kind:"tool"},
+          {label:"gen_ai.execute_tool create_ticket", depth:2, start:33.61061, duration:0.00006, shown:"0.06 ms", service:"TOOL", kind:"tool"},
+          {label:"gen_ai.chat qwen3:1.7b · call 2", depth:2, start:33.61067, duration:40.74, shown:"40.74 s", service:"MODEL", kind:"model"}
+        ]
+      },
+      full_context: {
+        name: "Full context · baseline",
+        totalSeconds: 76.6,
+        totalLabel: "76.6 s",
+        traceId: "00eccc9202e44c0a95fcacd1a926d3f0",
+        modelSummary: "38.47 s + 38.16 s",
+        toolSummary: "search_runbook 1.28 ms · create_ticket 0.11 ms",
+        tokenSummary: "1,770 input · 286 output · 2,056 total",
+        spans: [
+          {label:"POST /api/triage", depth:0, start:0, duration:76.6, shown:"76.6 s", service:"API", kind:"api"},
+          {label:"invoke_agent TraceTriage", depth:1, start:0, duration:76.6, shown:"76.6 s", service:"AGENT", kind:"agent"},
+          {label:"gen_ai.chat qwen3:1.7b · call 1", depth:2, start:0, duration:38.47, shown:"38.47 s", service:"MODEL", kind:"model"},
+          {label:"gen_ai.execute_tool search_runbook", depth:2, start:38.47, duration:0.00128, shown:"1.28 ms", service:"TOOL", kind:"tool"},
+          {label:"gen_ai.execute_tool create_ticket", depth:2, start:38.47128, duration:0.00011, shown:"0.11 ms", service:"TOOL", kind:"tool"},
+          {label:"gen_ai.chat qwen3:1.7b · call 2", depth:2, start:38.47139, duration:38.16, shown:"38.16 s", service:"MODEL", kind:"model"}
+        ]
+      }
     };
     const isWindowsLocalApp = location.hostname === "127.0.0.1" || location.hostname === "localhost";
-    const isWorkspaceReplay = !isWindowsLocalApp || location.protocol === "file:" || new URLSearchParams(location.search).get("replay") === "1";
+    const isRecordedReplay = !isWindowsLocalApp || location.protocol === "file:" || new URLSearchParams(location.search).get("replay") === "1";
     const $ = (id) => document.getElementById(id);
     const issue = $("issue"), runButton = $("runButton"), state = $("runState");
     const placeholder = $("placeholder"), resultContent = $("resultContent");
@@ -191,20 +549,36 @@
       if(!tools || !tools.length){const row=document.createElement("div");row.className="tool-row";row.textContent="No tool calls were reported for this run.";list.append(row);}
       $("toolCount").textContent=String((tools||[]).length);
     }
-    function renderTrace(){
+    function renderTrace(mode="retrieval"){
+      const sample=RECORDED_TRACES[mode] || RECORDED_TRACES.retrieval;
       const waterfall=$("waterfall");waterfall.replaceChildren();
-      const total=74.4;
-      TRACE_SPANS.forEach(span=>{
-        const row=document.createElement("div");row.className="span-row";
-        const label=document.createElement("div");label.className=`span-label ${span.depth===1?"indent":""} ${span.depth>=2?"deep":""}`;label.textContent=span.label;
-        const rail=document.createElement("div");rail.className="rail";
-        const bar=document.createElement("i");bar.className=`bar ${span.color==="tool"?"tool":""}`;
-        bar.style.left=`${(span.start/total)*100}%`;bar.style.width=`${Math.max((span.duration/total)*100,0.55)}%`;rail.append(bar);
+      sample.spans.forEach(span=>{
+        const row=document.createElement("div");row.className="span-row";row.setAttribute("role","listitem");
+        row.setAttribute("aria-label",`${span.label}, ${span.service} span, ${span.shown}`);
+        const label=document.createElement("div");label.className=`span-label ${span.depth===1?"indent":""} ${span.depth>=2?"deep":""}`;label.textContent=span.label;label.title=span.label;
+        const service=document.createElement("span");service.className=`service-chip ${span.kind}`;service.textContent=span.service;
+        const rail=document.createElement("div");rail.className="rail";rail.setAttribute("aria-hidden","true");
+        const bar=document.createElement("i");bar.className=`bar ${span.kind}`;
+        const startPercent=Math.min((span.start/sample.totalSeconds)*100,100);
+        const remainingPercent=Math.max(0,100-startPercent);
+        const durationPercent=(span.duration/sample.totalSeconds)*100;
+        bar.style.left=`${startPercent}%`;bar.style.width=`${Math.min(Math.max(durationPercent,0.55),remainingPercent)}%`;rail.append(bar);
         const time=document.createElement("div");time.className="span-time";time.textContent=span.shown;
-        row.append(label,rail,time);waterfall.append(row);
+        row.append(label,service,rail,time);waterfall.append(row);
       });
-      $("traceId").textContent="d3805caed27c4eb39e13eec6bb869622";
+      $("traceModeName").textContent=sample.name;
+      $("traceDuration").textContent=`${sample.totalLabel} end-to-end`;
+      $("traceId").textContent=sample.traceId;
+      $("traceModels").textContent=sample.modelSummary;
+      $("traceTools").textContent=sample.toolSummary;
+      $("traceTokens").textContent=sample.tokenSummary;
+      $("traceScale").textContent=`0–${sample.totalLabel}`;
+      waterfall.setAttribute("aria-label",`${sample.name} recorded Sentry spans`);
     }
+    document.querySelectorAll('input[name="traceSample"]').forEach(input=>{
+      input.addEventListener("change",()=>{if(input.checked)renderTrace(input.value);});
+    });
+    renderTrace(document.querySelector('input[name="traceSample"]:checked')?.value || "retrieval");
     function showResult(data, recorded=false){
       $("errorPanel").hidden=true;placeholder.hidden=true;resultContent.hidden=false;
       $("answer").textContent=data.answer || "(empty response)";
@@ -217,10 +591,10 @@
       renderTools(data.tools || []);renderTicket(data.ticket);
       $("costNote").textContent=data.api_cost_note || "No hosted model API cost is reported; local device/electricity costs are not included.";
       $("privacyNote").textContent=`Ticket fallback used: ${data.ticket_fallback_used ? "yes" : "no"}. Ticket drafts stay in memory only; no tracker integration is configured.`;
-      if(recorded){$("traceCard").hidden=false;$("liveTraceCard").hidden=true;renderTrace();$("resultSub").textContent="Recorded synthetic run · response summary; metrics/spans verified in Sentry";setState("Verified replay","ok");}
-      else{$("traceCard").hidden=true;$("liveTraceCard").hidden=false;$("resultSub").textContent="Live response from your local Ollama agent";setState("Live run","ok");$("liveTraceNote").textContent=`Tools reported: ${(data.tools||[]).map(t=>t.name).join(", ") || "none"}. Open Sentry → Explore → Trace Samples for this run's exact span durations. This page does not invent a trace ID or timing.`;}
+      if(recorded){$("liveTraceCard").hidden=true;$("resultSub").textContent="Recorded synthetic run · response summary; metrics/spans verified in Sentry";setState("Verified replay","ok");}
+      else{$("liveTraceCard").hidden=false;$("resultSub").textContent="Live response from your local Ollama agent";setState("Live run","ok");$("liveTraceNote").textContent=`Tools reported: ${(data.tools||[]).map(t=>t.name).join(", ") || "none"}. Open Sentry → Explore → Trace Samples for this run's exact span durations. This page does not invent a trace ID or timing.`;}
     }
-    function showError(message){placeholder.hidden=true;resultContent.hidden=true;$("traceCard").hidden=true;$("liveTraceCard").hidden=true;$("errorMessage").textContent=message;$("errorPanel").hidden=false;setState("Request failed","error");}
+    function showError(message){placeholder.hidden=true;resultContent.hidden=true;$("liveTraceCard").hidden=true;$("errorMessage").textContent=message;$("errorPanel").hidden=false;setState("Request failed","error");}
     function addErrorPanel(){
       const panel=document.createElement("div");panel.className="cost-note";panel.id="errorPanel";panel.hidden=true;
       const title=document.createElement("strong");title.textContent="The run did not complete";
@@ -234,11 +608,11 @@
     try{conversationId=localStorage.getItem("trace-triage-conversation-id")||"";if(!conversationId){conversationId=(crypto.randomUUID?crypto.randomUUID():`tt-${Date.now()}`);localStorage.setItem("trace-triage-conversation-id",conversationId);}}catch(_){conversationId=`tt-${Date.now()}`;}
 
     async function checkHealth(){
-      if(isWorkspaceReplay){
-        setBadge("modeBadge","Workspace replay","replay");setBadge("modelBadge","Recorded · qwen3:1.7b","replay");setBadge("sentryBadge","Trace sample","replay");
-        $("environmentLabel").textContent="Preview mode";$("environmentTitle").textContent="Recorded synthetic run";$("environmentDetail").textContent="Replay only; no request is sent to Ollama or Sentry.";
-        $("sampleNote").textContent="This sample is synthetic. This replay page does not make a model call or send data.";
-        $("runHint").textContent="Replay uses the verified sample below; it does not connect to your Windows PC.";
+      if(isRecordedReplay){
+        setBadge("modeBadge","Recorded replay","replay");setBadge("modelBadge","Recorded · qwen3:1.7b","replay");setBadge("sentryBadge","Trace sample","replay");
+        $("environmentTitle").textContent="RECORDED · SYNTHETIC SAMPLE";$("replayNotice").hidden=false;
+        $("sampleNote").textContent="Static synthetic replay. No model or telemetry request is sent from this page.";
+        $("runHint").textContent="Replay only. For live inference, start the app on Windows and open /demo.";
         issue.readOnly=true;$("bugMode").disabled=true;document.querySelectorAll('input[name="mode"]').forEach(el=>el.disabled=true);
         runButton.textContent="Replay verified sample";showResult(RECORDED_RUN,true);return;
       }
@@ -248,27 +622,27 @@
         const data=await response.json();
         setBadge("modelBadge",data.ollama_url_configured?`Ollama configured · ${data.ollama_model||"model set"}`:"Ollama URL missing",data.ollama_url_configured?"live":"warn");
         setBadge("sentryBadge",data.sentry_configured?"Sentry DSN set":"Sentry DSN missing",data.sentry_configured?"live":"warn");
-        $("environmentLabel").textContent="Windows local mode";$("environmentTitle").textContent="Live local Ollama";$("environmentDetail").textContent="Requests go to this FastAPI app; the model runs on your computer.";
+        $("environmentTitle").textContent="LIVE · LOCAL OLLAMA";$("replayNotice").hidden=true;
         $("sampleNote").textContent=`Model: ${data.ollama_model||"from .env"}. Sentry AI-content capture: ${data.ai_content_capture?"on":"off"}; use synthetic data.`;
         $("runHint").textContent="Local inference can take tens of seconds. This app does not call a hosted model API.";
         issue.readOnly=false;$("bugMode").disabled=false;document.querySelectorAll('input[name="mode"]').forEach(el=>el.disabled=false);
         runButton.textContent="Run local triage";
       }catch(_){
         setBadge("modelBadge","API unavailable","warn");setBadge("sentryBadge","No health response","warn");
-        $("environmentLabel").textContent="Windows local mode";$("environmentTitle").textContent="Start FastAPI first";$("environmentDetail").textContent="Open this page at /demo while the Uvicorn server is running.";
+        $("environmentTitle").textContent="LOCAL API UNAVAILABLE";$("replayNotice").hidden=true;
         $("runHint").textContent="This live page uses same-origin /api routes. Start Uvicorn, then reload /demo.";
         runButton.textContent="Run local triage";
       }
     }
     runButton.addEventListener("click",async()=>{
-      if(isWorkspaceReplay){showResult(RECORDED_RUN,true);return;}
+      if(isRecordedReplay){showResult(RECORDED_RUN,true);return;}
       const report=issue.value.trim();if(report.length<10){showError("Enter a synthetic report with at least 10 characters.");return;}
       const mode=document.querySelector('input[name="mode"]:checked')?.value||"retrieval";
       runButton.disabled=true;runButton.textContent="Tracing local run…";setState("Running","wait");$("errorPanel").hidden=true;
       try{
         const response=await fetch("/api/triage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({issue:report,mode,reproduce_bug:$("bugMode").checked,conversation_id:conversationId})});
         const contentType=response.headers.get("content-type")||"";
-        if(!contentType.includes("application/json"))throw new Error("The API did not return JSON. Open the live UI through FastAPI at /demo, or use the workspace replay preview.");
+        if(!contentType.includes("application/json"))throw new Error("The API did not return JSON. Open the live UI through FastAPI at /demo, or use the recorded replay.");
         const data=await response.json();if(!response.ok)throw new Error(data.error||data.detail||"Request failed. Check the Uvicorn window.");
         showResult(data,false);
       }catch(error){showError(error.message||"Could not reach the local TraceTriage API.");}
@@ -276,5 +650,5 @@
     });
     checkHealth();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68b233cdda52fc5',t:'MTc5NzA2MTgyMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68b233cdda52fc5',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68b7b418fea9e82',t:'MTc5NzA2NTQyNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68b7b418fea9e82',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

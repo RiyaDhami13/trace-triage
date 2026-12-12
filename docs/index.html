@@ -272,6 +272,59 @@
       .debug-panel.before { border-left: 2px solid var(--error); }
       .debug-panel.after { border-left: 2px solid var(--success); }
     }
+
+    /* Trace-first reference panel: the waterfall is separate from any live run. */
+    .trace-focus { margin: 0 0 12px; }
+    .trace-focus .card-head { align-items: flex-start; }
+    .trace-focus .trace-content { padding: 13px 16px 15px; }
+    .trace-toolbar { display: grid; grid-template-columns: minmax(310px, .78fr) minmax(0, 1.22fr); gap: 18px; align-items: start; margin-bottom: 15px; }
+    .trace-selector { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; min-width: 0; margin: 0; padding: 0; border: 0; }
+    .trace-selector legend { grid-column: 1 / -1; margin: 0 0 2px; padding: 0; color: var(--muted); font: 700 10px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .05em; text-transform: uppercase; }
+    .trace-option { display: flex; align-items: flex-start; gap: 8px; min-width: 0; min-height: 58px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-inset); cursor: pointer; }
+    .trace-option:has(input:checked) { border-color: var(--svc-agent); box-shadow: inset 2px 0 0 var(--svc-agent); background: rgba(171,149,194,.08); }
+    .trace-option input { flex: 0 0 auto; margin: 3px 0 0; accent-color: var(--svc-agent); }
+    .trace-option-copy { display: block; min-width: 0; }
+    .trace-option-title { display: block; color: var(--text); font-size: 11px; font-weight: 700; line-height: 1.4; }
+    .trace-option-meta { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+    .trace-detail { min-width: 0; padding-left: 15px; border-left: 1px solid var(--line-soft); }
+    .trace-detail-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 7px 12px; margin-bottom: 8px; }
+    .trace-detail-name { color: var(--text); font-size: 13px; font-weight: 700; }
+    .trace-duration { color: var(--muted); font: 600 11px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .trace-meta-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 15px; }
+    .trace-meta-item { min-width: 0; }
+    .trace-meta-label { display: block; margin-bottom: 3px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .07em; }
+    .trace-meta-value { display: block; color: var(--text); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+    .trace-meta-value code { color: var(--text); font: 10px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; word-break: break-all; }
+    .trace-method-note { margin: 8px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .trace-scale-label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 5px; color: var(--muted); font-size: 10px; }
+    .waterfall-head { display: grid; grid-template-columns: minmax(190px, .8fr) 58px minmax(150px, 1.2fr) 65px; gap: 9px; align-items: center; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line-soft); color: var(--muted); font: 700 9px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .05em; text-transform: uppercase; }
+    .waterfall-head span:nth-child(3) { text-align: center; }
+    .trace-focus .waterfall { gap: 6px; }
+    .trace-focus .span-row { grid-template-columns: minmax(190px, .8fr) 58px minmax(150px, 1.2fr) 65px; gap: 9px; min-height: 27px; }
+    .trace-focus .span-label { font-size: 11px; }
+    .trace-focus .service-chip { font-size: 9px; }
+    .trace-focus .span-time { font-size: 10px; }
+    .trace-focus .trace-foot { align-items: flex-start; }
+    @media (max-width: 980px) {
+      .trace-toolbar { grid-template-columns: 1fr; gap: 12px; }
+      .trace-detail { padding: 11px 0 0; border-left: 0; border-top: 1px solid var(--line-soft); }
+    }
+    @media (max-width: 600px) {
+      .trace-focus .trace-content { padding: 12px 13px; }
+      .trace-selector { grid-template-columns: 1fr; }
+      .trace-option { min-height: 0; }
+      .trace-meta-grid { gap: 8px 10px; }
+      .trace-meta-label { font-size: 9px; }
+      .trace-scale-label { align-items: flex-start; font-size: 9px; }
+      .waterfall-head { display: none; }
+      .trace-focus .span-row { grid-template-columns: minmax(0, 1fr) auto 70px; grid-template-areas: "label service time" "rail rail rail"; grid-template-rows: auto 8px; gap: 5px 8px; min-height: 0; padding: 5px 0; border-bottom: 1px solid var(--line-soft); }
+      .trace-focus .span-label { grid-area: label; min-width: 0; font-size: 10px; }
+      .trace-focus .service-chip { grid-area: service; font-size: 8px; }
+      .trace-focus .rail { grid-area: rail; height: 7px; }
+      .trace-focus .span-time { grid-area: time; font-size: 9px; }
+      .trace-focus .span-label.indent { padding-left: 8px; }
+      .trace-focus .span-label.deep { padding-left: 14px; }
+    }
   </style>
 </head>
 <body>
@@ -295,7 +348,44 @@
     </section>
     <div class="replay-notice" id="replayNotice" hidden><span class="notice-key">RECORDED REPLAY</span><span>Stored synthetic output only. This page sends no request to Ollama or Sentry.</span></div>
 
-    <main class="columns">
+    <main id="mainContent">
+    <section class="card trace-card trace-focus" id="traceCard" aria-labelledby="traceHeading">
+      <div class="card-head">
+        <div><div class="card-title" id="traceHeading">Recorded Sentry trace waterfall</div><span class="card-sub" id="traceSub">Two measured synthetic runs · select a reference trace to inspect its observed spans</span></div>
+        <span class="pill">OBSERVED PAIR</span>
+      </div>
+      <div class="trace-content">
+        <div class="trace-toolbar">
+          <fieldset class="trace-selector" aria-describedby="traceMethodNote">
+            <legend>Choose a measured run</legend>
+            <label class="trace-option" for="traceRetrieval">
+              <input type="radio" name="traceSample" id="traceRetrieval" value="retrieval" checked>
+              <span class="trace-option-copy"><span class="trace-option-title">Retrieval · optimized</span><span class="trace-option-meta">74.4 s · 1,556 total tokens</span></span>
+            </label>
+            <label class="trace-option" for="traceFullContext">
+              <input type="radio" name="traceSample" id="traceFullContext" value="full_context">
+              <span class="trace-option-copy"><span class="trace-option-title">Full context · baseline</span><span class="trace-option-meta">76.6 s · 2,056 total tokens</span></span>
+            </label>
+          </fieldset>
+          <div class="trace-detail" aria-live="polite" aria-atomic="true">
+            <div class="trace-detail-top"><span class="trace-detail-name" id="traceModeName">Retrieval · optimized</span><span class="trace-duration" id="traceDuration">74.4 s end-to-end</span></div>
+            <div class="trace-meta-grid">
+              <div class="trace-meta-item"><span class="trace-meta-label">VERIFIED TRACE ID</span><span class="trace-meta-value"><code id="traceId">d3805caed27c4eb39e13eec6bb869622</code></span></div>
+              <div class="trace-meta-item"><span class="trace-meta-label">MODEL SPANS</span><span class="trace-meta-value" id="traceModels">33.61 s + 40.74 s</span></div>
+              <div class="trace-meta-item"><span class="trace-meta-label">TOOL SPANS</span><span class="trace-meta-value" id="traceTools">search_runbook 0.61 ms · create_ticket 0.06 ms</span></div>
+              <div class="trace-meta-item"><span class="trace-meta-label">TOKEN USE</span><span class="trace-meta-value" id="traceTokens">1,241 input · 315 output · 1,556 total</span></div>
+            </div>
+            <p class="trace-method-note" id="traceMethodNote">Recorded reference only; choosing a mode changes this view, not the incident run. Timeline placement follows the reported span order. Sub-millisecond tool bars are widened for legibility; consult Sentry for exact timestamps.</p>
+          </div>
+        </div>
+        <div class="trace-scale-label"><span>Observed span sequence</span><span id="traceScale">0–74.4 s</span></div>
+        <div class="waterfall-head" aria-hidden="true"><span>Span</span><span>Type</span><span>Timeline</span><span>Duration</span></div>
+        <div class="waterfall" id="waterfall" role="list" aria-label="Retrieval trace spans"></div>
+        <div class="trace-foot"><span><strong>Dominant work:</strong> local model inference</span><span>One observed run per mode · not an average</span></div>
+      </div>
+    </section>
+
+    <div class="columns">
       <section class="card">
         <div class="card-head"><div><div class="card-title">Synthetic incident</div><span class="card-sub">No production or customer data</span></div><span class="pill">SAFE SAMPLE</span></div>
         <div class="card-body">
@@ -336,7 +426,7 @@
               </table></div>
               <div class="ab-delta">Full context: +529 input tokens (+42.6%) · 29 fewer output tokens (−9.2%) · +500 total tokens (+32.1%) · +2.2 s latency (~3.0%) in this pair.</div>
               <div class="ab-caveat">One run per mode, not an average. The token difference is observed; two runs are not enough to claim a reliable latency change.</div>
-              <div class="ab-caveat">Sentry traces: retrieval <code>d3805caed27c4eb39e13eec6bb869622</code> · full context <code>00eccc9202e44c0a95fcacd1a926d3f0</code>.</div>
+              <div class="ab-caveat">The verified trace IDs and observed spans are shown in the trace selector above.</div>
             </div>
             <div class="section-label">Tools recorded · <span id="toolCount">0</span></div>
             <div class="tool-list" id="toolList"></div>
@@ -347,23 +437,8 @@
           </div>
         </div>
       </section>
-    </main>
+    </div>
 
-    <section class="card trace-card" id="traceCard" hidden>
-      <div class="card-head"><div><div class="card-title">Sentry trace waterfall</div><span class="card-sub" id="traceSub">Retrieval trace from the measured pair; full-context trace ID is shown above</span></div><span class="pill">LOCAL OLLAMA</span></div>
-      <div class="trace-content">
-        <div class="trace-summary"><span>Root request: <code>POST /api/triage</code> → agent → model + tools</span><span>Time scale: <code>74.4 s</code></span></div>
-        <div class="trace-legend" aria-label="Span category key">
-          <span><i class="legend-swatch api" aria-hidden="true"></i><b>API</b></span>
-          <span><i class="legend-swatch agent" aria-hidden="true"></i><b>AGENT</b></span>
-          <span><i class="legend-swatch model" aria-hidden="true"></i><b>MODEL</b></span>
-          <span><i class="legend-swatch http" aria-hidden="true"></i><b>HTTP</b></span>
-          <span><i class="legend-swatch tool" aria-hidden="true"></i><b>TOOL</b></span>
-        </div>
-        <div class="waterfall" id="waterfall" role="list"></div>
-        <div class="trace-foot"><span>Trace ID <span class="trace-id" id="traceId">—</span></span><span><strong>Latency driver:</strong> local model inference</span></div>
-      </div>
-    </section>
     <section class="card trace-card">
       <div class="card-head"><div><div class="card-title">What the trace changed</div><span class="card-sub">A model claim is not proof of a side effect.</span></div><span class="pill">DEBUG → FIX</span></div>
       <div class="trace-content"><div class="debug-story">
@@ -375,6 +450,7 @@
       <div class="card-head"><div><div class="card-title">Sentry trace</div><span class="card-sub">Open Sentry → Explore → Trace Samples for the full span tree.</span></div><span class="pill">LIVE RUN</span></div>
       <div class="trace-content"><div class="live-trace-note" id="liveTraceNote">The API response reports model and tool results. This page does not invent a trace ID or per-span timing; use Sentry for those details.</div></div>
     </section>
+    </main>
 
     <footer class="footer"><span><strong>TraceTriage</strong> · Local Ollama · FastAPI · Sentry Agent Tracing</span><span>Synthetic runbooks · ticket drafts are in-memory only · no hosted model API</span></footer>
   </div>
@@ -403,23 +479,41 @@
       ticket_fallback_used: false,
       api_cost_note: "No hosted model API is called. Local electricity/device usage is not included; Sentry account usage limits may apply."
     };
-    const TRACE_SPANS = [
-      {label:"POST /api/triage", depth:0, start:0, duration:74.4, shown:"74.4 s", service:"API", kind:"api"},
-      {label:"invoke_agent TraceTriage", depth:1, start:0, duration:74.4, shown:"74.4 s", service:"AGENT", kind:"agent"},
-      {label:"gen_ai.chat qwen3:1.7b", depth:2, start:0, duration:33.61, shown:"33.61 s", service:"MODEL", kind:"model"},
-      {label:"http.client → local Ollama /api/chat", depth:3, start:0, duration:33.60, shown:"33.60 s", service:"HTTP", kind:"http"},
-      {label:"gen_ai.execute_tool search_runbook", depth:2, start:33.61, duration:0.00061, shown:"0.61 ms", service:"TOOL", kind:"tool"},
-      {label:"gen_ai.execute_tool create_ticket", depth:2, start:33.611, duration:0.00006, shown:"0.06 ms", service:"TOOL", kind:"tool"},
-      {label:"gen_ai.chat qwen3:1.7b", depth:2, start:33.611, duration:40.74, shown:"40.74 s", service:"MODEL", kind:"model"},
-      {label:"http.client → local Ollama /api/chat", depth:3, start:33.611, duration:40.74, shown:"40.74 s", service:"HTTP", kind:"http"}
-    ];
-    const CONTEXT_PAIR = {
-      retrieval: {latency:"74.4 s", input:"1,241", output:"315", total:"1,556"},
-      full: {latency:"76.6 s", input:"1,770", output:"286", total:"2,056"},
-      inputDelta:"+529 (+42.6%)",
-      outputDelta:"−29 (−9.2%)",
-      totalDelta:"+500 (+32.1%)",
-      latencyDelta:"+2.2 s (~3.0%)"
+    const RECORDED_TRACES = {
+      retrieval: {
+        name: "Retrieval · optimized",
+        totalSeconds: 74.4,
+        totalLabel: "74.4 s",
+        traceId: "d3805caed27c4eb39e13eec6bb869622",
+        modelSummary: "33.61 s + 40.74 s",
+        toolSummary: "search_runbook 0.61 ms · create_ticket 0.06 ms",
+        tokenSummary: "1,241 input · 315 output · 1,556 total",
+        spans: [
+          {label:"POST /api/triage", depth:0, start:0, duration:74.4, shown:"74.4 s", service:"API", kind:"api"},
+          {label:"invoke_agent TraceTriage", depth:1, start:0, duration:74.4, shown:"74.4 s", service:"AGENT", kind:"agent"},
+          {label:"gen_ai.chat qwen3:1.7b · call 1", depth:2, start:0, duration:33.61, shown:"33.61 s", service:"MODEL", kind:"model"},
+          {label:"gen_ai.execute_tool search_runbook", depth:2, start:33.61, duration:0.00061, shown:"0.61 ms", service:"TOOL", kind:"tool"},
+          {label:"gen_ai.execute_tool create_ticket", depth:2, start:33.61061, duration:0.00006, shown:"0.06 ms", service:"TOOL", kind:"tool"},
+          {label:"gen_ai.chat qwen3:1.7b · call 2", depth:2, start:33.61067, duration:40.74, shown:"40.74 s", service:"MODEL", kind:"model"}
+        ]
+      },
+      full_context: {
+        name: "Full context · baseline",
+        totalSeconds: 76.6,
+        totalLabel: "76.6 s",
+        traceId: "00eccc9202e44c0a95fcacd1a926d3f0",
+        modelSummary: "38.47 s + 38.16 s",
+        toolSummary: "search_runbook 1.28 ms · create_ticket 0.11 ms",
+        tokenSummary: "1,770 input · 286 output · 2,056 total",
+        spans: [
+          {label:"POST /api/triage", depth:0, start:0, duration:76.6, shown:"76.6 s", service:"API", kind:"api"},
+          {label:"invoke_agent TraceTriage", depth:1, start:0, duration:76.6, shown:"76.6 s", service:"AGENT", kind:"agent"},
+          {label:"gen_ai.chat qwen3:1.7b · call 1", depth:2, start:0, duration:38.47, shown:"38.47 s", service:"MODEL", kind:"model"},
+          {label:"gen_ai.execute_tool search_runbook", depth:2, start:38.47, duration:0.00128, shown:"1.28 ms", service:"TOOL", kind:"tool"},
+          {label:"gen_ai.execute_tool create_ticket", depth:2, start:38.47128, duration:0.00011, shown:"0.11 ms", service:"TOOL", kind:"tool"},
+          {label:"gen_ai.chat qwen3:1.7b · call 2", depth:2, start:38.47139, duration:38.16, shown:"38.16 s", service:"MODEL", kind:"model"}
+        ]
+      }
     };
     const isWindowsLocalApp = location.hostname === "127.0.0.1" || location.hostname === "localhost";
     const isRecordedReplay = !isWindowsLocalApp || location.protocol === "file:" || new URLSearchParams(location.search).get("replay") === "1";
@@ -455,21 +549,36 @@
       if(!tools || !tools.length){const row=document.createElement("div");row.className="tool-row";row.textContent="No tool calls were reported for this run.";list.append(row);}
       $("toolCount").textContent=String((tools||[]).length);
     }
-    function renderTrace(){
+    function renderTrace(mode="retrieval"){
+      const sample=RECORDED_TRACES[mode] || RECORDED_TRACES.retrieval;
       const waterfall=$("waterfall");waterfall.replaceChildren();
-      const total=74.4;
-      TRACE_SPANS.forEach(span=>{
+      sample.spans.forEach(span=>{
         const row=document.createElement("div");row.className="span-row";row.setAttribute("role","listitem");
-        const label=document.createElement("div");label.className=`span-label ${span.depth===1?"indent":""} ${span.depth>=2?"deep":""}`;label.textContent=span.label;
+        row.setAttribute("aria-label",`${span.label}, ${span.service} span, ${span.shown}`);
+        const label=document.createElement("div");label.className=`span-label ${span.depth===1?"indent":""} ${span.depth>=2?"deep":""}`;label.textContent=span.label;label.title=span.label;
         const service=document.createElement("span");service.className=`service-chip ${span.kind}`;service.textContent=span.service;
         const rail=document.createElement("div");rail.className="rail";rail.setAttribute("aria-hidden","true");
         const bar=document.createElement("i");bar.className=`bar ${span.kind}`;
-        bar.style.left=`${(span.start/total)*100}%`;bar.style.width=`${Math.max((span.duration/total)*100,0.55)}%`;rail.append(bar);
+        const startPercent=Math.min((span.start/sample.totalSeconds)*100,100);
+        const remainingPercent=Math.max(0,100-startPercent);
+        const durationPercent=(span.duration/sample.totalSeconds)*100;
+        bar.style.left=`${startPercent}%`;bar.style.width=`${Math.min(Math.max(durationPercent,0.55),remainingPercent)}%`;rail.append(bar);
         const time=document.createElement("div");time.className="span-time";time.textContent=span.shown;
         row.append(label,service,rail,time);waterfall.append(row);
       });
-      $("traceId").textContent="d3805caed27c4eb39e13eec6bb869622";
+      $("traceModeName").textContent=sample.name;
+      $("traceDuration").textContent=`${sample.totalLabel} end-to-end`;
+      $("traceId").textContent=sample.traceId;
+      $("traceModels").textContent=sample.modelSummary;
+      $("traceTools").textContent=sample.toolSummary;
+      $("traceTokens").textContent=sample.tokenSummary;
+      $("traceScale").textContent=`0–${sample.totalLabel}`;
+      waterfall.setAttribute("aria-label",`${sample.name} recorded Sentry spans`);
     }
+    document.querySelectorAll('input[name="traceSample"]').forEach(input=>{
+      input.addEventListener("change",()=>{if(input.checked)renderTrace(input.value);});
+    });
+    renderTrace(document.querySelector('input[name="traceSample"]:checked')?.value || "retrieval");
     function showResult(data, recorded=false){
       $("errorPanel").hidden=true;placeholder.hidden=true;resultContent.hidden=false;
       $("answer").textContent=data.answer || "(empty response)";
@@ -482,10 +591,10 @@
       renderTools(data.tools || []);renderTicket(data.ticket);
       $("costNote").textContent=data.api_cost_note || "No hosted model API cost is reported; local device/electricity costs are not included.";
       $("privacyNote").textContent=`Ticket fallback used: ${data.ticket_fallback_used ? "yes" : "no"}. Ticket drafts stay in memory only; no tracker integration is configured.`;
-      if(recorded){$("traceCard").hidden=false;$("liveTraceCard").hidden=true;renderTrace();$("resultSub").textContent="Recorded synthetic run · response summary; metrics/spans verified in Sentry";setState("Verified replay","ok");}
-      else{$("traceCard").hidden=true;$("liveTraceCard").hidden=false;$("resultSub").textContent="Live response from your local Ollama agent";setState("Live run","ok");$("liveTraceNote").textContent=`Tools reported: ${(data.tools||[]).map(t=>t.name).join(", ") || "none"}. Open Sentry → Explore → Trace Samples for this run's exact span durations. This page does not invent a trace ID or timing.`;}
+      if(recorded){$("liveTraceCard").hidden=true;$("resultSub").textContent="Recorded synthetic run · response summary; metrics/spans verified in Sentry";setState("Verified replay","ok");}
+      else{$("liveTraceCard").hidden=false;$("resultSub").textContent="Live response from your local Ollama agent";setState("Live run","ok");$("liveTraceNote").textContent=`Tools reported: ${(data.tools||[]).map(t=>t.name).join(", ") || "none"}. Open Sentry → Explore → Trace Samples for this run's exact span durations. This page does not invent a trace ID or timing.`;}
     }
-    function showError(message){placeholder.hidden=true;resultContent.hidden=true;$("traceCard").hidden=true;$("liveTraceCard").hidden=true;$("errorMessage").textContent=message;$("errorPanel").hidden=false;setState("Request failed","error");}
+    function showError(message){placeholder.hidden=true;resultContent.hidden=true;$("liveTraceCard").hidden=true;$("errorMessage").textContent=message;$("errorPanel").hidden=false;setState("Request failed","error");}
     function addErrorPanel(){
       const panel=document.createElement("div");panel.className="cost-note";panel.id="errorPanel";panel.hidden=true;
       const title=document.createElement("strong");title.textContent="The run did not complete";
@@ -541,5 +650,5 @@
     });
     checkHealth();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68b5980fd49d8b9',t:'MTc5NzA2NDA0Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68b5980fd49d8b9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68b7b418fea9e82',t:'MTc5NzA2NTQyNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68b7b418fea9e82',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
