@@ -68,19 +68,28 @@ Requirements: Python 3.10 or newer, Ollama, and a Sentry Python project if you w
 
 To inspect a run, open Sentry → **Explore → Trace Samples**. Look for the `POST /api/triage` root, `gen_ai.invoke_agent`, the local Ollama chat/HTTP spans, and the `gen_ai.execute_tool` children. The live UI reports model usage; per-span timing comes from the actual Sentry trace.
 
-## Verified sample finding
+## Measured context experiment
 
-One verified synthetic run (not an average) returned:
+One retrieval run and one full-context run used the same synthetic incident and `qwen3:1.7b` on the same local computer. These are two observed runs, not averages:
 
-- Model: `qwen3:1.7b`, provider `ollama (local)`
-- End-to-end latency: **65.4 seconds**
-- Model calls: **2**; usage: **1,225 input + 265 output = 1,490 tokens**
-- Tools: `search_runbook` matched `RB-WORKER-BURST-02` and `RB-DB-POOL-01`; `create_ticket` returned `TT-0001`
-- Sentry model spans: **29.73 s** and **35.68 s**; tool spans: **0.83 ms** and **0.12 ms**
+| Mode         | End-to-end | Input tokens | Output tokens | Total tokens | Model calls |
+| ------------ | ---------: | -----------: | ------------: | -----------: | ----------: |
+| Retrieval    |     74.4 s |        1,241 |           315 |        1,556 |           2 |
+| Full context |     76.6 s |        1,770 |           286 |        2,056 |           2 |
 
-The trace shows that local inference dominated this single run; runbook search and ticket creation were negligible by comparison. No hosted LLM API cost was incurred. Electricity/device use and Sentry account usage are not included in that statement; Sentry plan and usage limits are account-specific. Hardware and model speed affect the measured latency.
+In this pair, full context used **529 more input tokens (+42.6%)**, **29 fewer output tokens (−9.2%)**, and **500 more total tokens (+32.1%)**. Its latency was **2.2 seconds higher**, but one run per mode is not enough to claim a reliable latency difference.
 
-Runbooks and incidents in this project are synthetic and are not operational evidence. `TT-0001` was an in-memory draft, not a ticket in Jira, GitHub, or another tracker.
+The verified Sentry traces for this pair are retrieval `d3805caed27c4eb39e13eec6bb869622` and full context `00eccc9202e44c0a95fcacd1a926d3f0`. Earlier trace `4633b187e1ed4eb99123cb9693de1629` is a separate historical run and is not included in this comparison.
+
+Sentry showed the same pattern. The retrieval trace had model spans of **33.61 s** and **40.74 s**, with tool spans of **0.61 ms** and **0.06 ms**. The full-context trace had model spans of **38.47 s** and **38.16 s**, with tool spans of **1.28 ms** and **0.11 ms**. Sentry's full-context model-span details showed the entire runbook corpus in the prompt; the first call recorded **692 input + 113 output tokens**. The second call's input was displayed rounded as `1K` in Sentry; the API response provides the exact aggregate: **1,770 input + 286 output**.
+
+The traces indicate that local model inference dominated both runs; tool execution was negligible. No hosted LLM API call was made. Local electricity/device use is not included, and Sentry account usage and plan limits were not independently checked. These are single synthetic runs on hardware with 8 GB RAM and integrated Intel graphics, not general performance claims.
+
+## Debugging finding: an invented ticket ID
+
+An earlier response claimed `TICKET-001`, while its Sentry trace contained no `create_ticket` span. That identifier was invented by the model; no external ticket existed. The fix only reports an ID returned by the actual `create_ticket` tool. On the corrected run, Sentry showed both `search_runbook` and `create_ticket`, and the API returned `TT-0001` as a draft in process memory, linked to the matched runbooks. No issue tracker is connected.
+
+All incidents and runbooks are synthetic and are not operational evidence.
 
 ## Tests
 
@@ -97,4 +106,3 @@ The current suite has eight unit tests. It does not call a live hosted model API
 - [ ] Finish `submission-draft.md` with the measured run, links, screenshots, and any code attribution.
 - [ ] Publish on DEV with the required `devchallenge` and `sentrychallenge` tags before the challenge deadline.
 - [ ] Do not publish `.env`, a private DSN, credentials, or non-synthetic customer data.
-# trace-triage
